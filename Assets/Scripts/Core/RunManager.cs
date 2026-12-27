@@ -18,6 +18,7 @@ namespace SkateJordan
         public bool IsRunning { get; private set; }
         public int Coins { get; private set; }
         public int Score { get; private set; }
+        public int BestScore { get; private set; }
         public float Distance { get; private set; }
 
         private Vector3 startPosition;
@@ -32,6 +33,7 @@ namespace SkateJordan
             }
 
             Instance = this;
+            BestScore = PlayerPrefs.GetInt("SKJ_BestScore", 0);
         }
 
         public void BeginRun(Transform player)
@@ -51,7 +53,7 @@ namespace SkateJordan
         {
             if (!IsRunning || trackedPlayer == null) return;
 
-            Distance = Mathf.Max(0f, Vector3.Distance(startPosition, trackedPlayer.position));
+            Distance = Mathf.Max(0f, trackedPlayer.position.z - startPosition.z);
             int nextScore = Mathf.FloorToInt(Distance * scorePerMeter) + Coins * 10;
 
             DistanceChanged?.Invoke(Distance);
@@ -76,6 +78,12 @@ namespace SkateJordan
         {
             if (!IsRunning) return;
             IsRunning = false;
+            if (Score > BestScore)
+            {
+                BestScore = Score;
+                PlayerPrefs.SetInt("SKJ_BestScore", BestScore);
+                PlayerPrefs.Save();
+            }
             RunEnded?.Invoke();
         }
 
