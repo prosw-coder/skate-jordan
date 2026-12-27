@@ -33,6 +33,7 @@ button{border:0;border-radius:15px;background:var(--lime);color:#15190f;font-wei
 <div class="controls"><div class="pad"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div><div class="pad"><button class="ctrl" id="slide">↓</button><button class="ctrl" id="jump">↑</button></div></div><div id="hint">الأزرار أو السحب: يمين / يسار • قفز • انزلاق</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { GLTFLoader } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/loaders/GLTFLoader.js';
 const root=document.querySelector('#game');
 const scene=new THREE.Scene();scene.background=new THREE.Color(0x9fc0c4);scene.fog=new THREE.Fog(0xc5a18a,28,105);
 const camera=new THREE.PerspectiveCamera(62,innerWidth/innerHeight,.1,180);camera.position.set(0,5.1,9.8);camera.lookAt(0,1,0);
@@ -82,6 +83,39 @@ box(legL,new THREE.BoxGeometry(.25,.14,.38),white,[0,-.53,.14]);
 const legR=new THREE.Group();legR.position.set(.19,-.43,-.05);bodyGroup.add(legR);
 box(legR,new THREE.CapsuleGeometry(.14,.48,5,10),dark,[0,-.26,0]);
 box(legR,new THREE.BoxGeometry(.25,.14,.38),white,[0,-.53,.14]);
+// Optional rigged GLB character. Keep the procedural Jordanian skater as a safe fallback.
+let importedSkater=null, importedMixer=null, importedActions=[], activeAction=null;
+const characterLoader=new GLTFLoader();
+characterLoader.load('./Assets/Models/skate-jordan-character.glb', gltf=>{
+  importedSkater=gltf.scene;
+  importedSkater.name='SKATE_JORDAN_RIGGED_CHARACTER';
+  const bounds=new THREE.Box3().setFromObject(importedSkater);
+  const size=bounds.getSize(new THREE.Vector3());
+  const targetHeight=2.15;
+  const scale=targetHeight/Math.max(size.y,.001);
+  importedSkater.scale.setScalar(scale);
+  const centered=new THREE.Box3().setFromObject(importedSkater);
+  importedSkater.position.y-=centered.min.y;
+  importedSkater.position.z=0;
+  importedSkater.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
+  player.add(importedSkater);
+  // Hide the procedural mannequin only after the real model has loaded successfully.
+  bodyGroup.visible=false; board.visible=false;
+  for(const w of skateWheels)w.visible=false;
+  importedMixer=new THREE.AnimationMixer(importedSkater);
+  importedActions=gltf.animations.map(clip=>({name:clip.name.toLowerCase(),action:importedMixer.clipAction(clip)}));
+  const preferred=importedActions.find(x=>/skate|ride|push|run|idle|loop|walk/.test(x.name))||importedActions[0];
+  if(preferred){activeAction=preferred.action;activeAction.reset().fadeIn(.25).play()}
+},undefined,error=>console.info('Rigged character not installed yet; using built-in Jordanian prototype.',error));
+function playImportedAnimation(patterns){
+  if(!importedMixer||!importedActions.length)return;
+  const found=importedActions.find(x=>patterns.some(p=>x.name.includes(p)));
+  if(found&&found.action!==activeAction){
+    found.action.reset().fadeIn(.18).play();
+    if(activeAction)activeAction.fadeOut(.18);
+    activeAction=found.action;
+  }
+}
 let skatePhase=0;let lane=0,vy=0,jumping=false,sliding=false,slideTime=0,running=false,score=0,coins=0,meters=0,speed=17,spawnZ=-25,items=[],lastSpawn=0;
 const scoreEl=document.querySelector('#score'),coinsEl=document.querySelector('#coins'),distEl=document.querySelector('#distance');
 function makeCoin(x,z){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,20),gold);g.add(ring);g.position.set(x,1.35,z);g.userData={type:'coin',taken:false};scene.add(g);items.push(g)}
@@ -98,10 +132,10 @@ document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#ri
 let sx=0,sy=0;renderer.domElement.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(Math.abs(dy)>35){if(dy<0)jump();else slide()}},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='ArrowUp'||e.key===' ')jump();if(e.key==='ArrowDown'||e.key==='s')slide()});
 const clock=new THREE.Clock();
-function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){meters+=speed*dt/3;score+=speed*dt*1.7;speed=Math.min(26,17+meters*.025);lane&&null;player.position.x=THREE.MathUtils.damp(player.position.x,lane*2.5,12,dt);
+function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){if(importedMixer){importedMixer.update(dt);playImportedAnimation(sliding?['slide','crouch']:jumping?['jump','air']:['skate','ride','push','run','loop','walk','idle'])}meters+=speed*dt/3;score+=speed*dt*1.7;speed=Math.min(26,17+meters*.025);lane&&null;player.position.x=THREE.MathUtils.damp(player.position.x,lane*2.5,12,dt);
 if(jumping){player.position.y+=vy*dt;vy-=21*dt;if(player.position.y<=0){player.position.y=0;jumping=false;vy=0}}
 if(sliding){slideTime-=dt;if(slideTime<=0){sliding=false;player.scale.y=1}}
-player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.1),8,dt);skatePhase=(skatePhase+dt*(sliding?5.5:jumping?7.5:8.8))%(Math.PI*2);const runT=skatePhase;const push=Math.sin(runT);const kick=Math.cos(runT);armL.rotation.x=push*.9-(jumping?.25:0);armR.rotation.x=-push*.9+(jumping?.25:0);armL.rotation.z=-.12+Math.max(0,kick)*.18;armR.rotation.z=.12-Math.max(0,-kick)*.18;legL.rotation.x=THREE.MathUtils.damp(legL.rotation.x,sliding?.65:jumping?-.85:Math.max(0,push)*.95-Math.max(0,-push)*.12,13,dt);legR.rotation.x=THREE.MathUtils.damp(legR.rotation.x,sliding?.65:jumping?-.85:Math.max(0,-push)*.95-Math.max(0,push)*.12,13,dt);legL.rotation.z=Math.max(0,push)*.12;legR.rotation.z=Math.max(0,-push)*-.12;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,sliding?-.48:jumping?-.2:push*.055,10,dt);bodyGroup.rotation.x=THREE.MathUtils.damp(bodyGroup.rotation.x,sliding?.48:jumping?-.16:-.08+Math.abs(push)*.06,9,dt);bodyGroup.position.y=THREE.MathUtils.damp(bodyGroup.position.y,sliding?-.34:Math.abs(push)*.085,12,dt);headGroup.rotation.z=Math.sin(runT*.5)*.06;headGroup.rotation.x=Math.sin(runT)*.035;tail.rotation.x=-.3+Math.sin(runT*1.4)*.25;board.rotation.z=Math.sin(runT)*.055;board.rotation.x=-.06+Math.cos(runT)*.025;for(const w of skateWheels)w.rotation.x+=speed*dt*1.8;
+player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.1),8,dt);if(importedSkater){importedSkater.rotation.z=THREE.MathUtils.damp(importedSkater.rotation.z,-lane*.10,8,dt);importedSkater.position.y=player.position.y+Math.abs(Math.sin(skatePhase))*.025;}skatePhase=(skatePhase+dt*(sliding?5.5:jumping?7.5:8.8))%(Math.PI*2);const runT=skatePhase;const push=Math.sin(runT);const kick=Math.cos(runT);armL.rotation.x=push*.9-(jumping?.25:0);armR.rotation.x=-push*.9+(jumping?.25:0);armL.rotation.z=-.12+Math.max(0,kick)*.18;armR.rotation.z=.12-Math.max(0,-kick)*.18;legL.rotation.x=THREE.MathUtils.damp(legL.rotation.x,sliding?.65:jumping?-.85:Math.max(0,push)*.95-Math.max(0,-push)*.12,13,dt);legR.rotation.x=THREE.MathUtils.damp(legR.rotation.x,sliding?.65:jumping?-.85:Math.max(0,-push)*.95-Math.max(0,push)*.12,13,dt);legL.rotation.z=Math.max(0,push)*.12;legR.rotation.z=Math.max(0,-push)*-.12;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,sliding?-.48:jumping?-.2:push*.055,10,dt);bodyGroup.rotation.x=THREE.MathUtils.damp(bodyGroup.rotation.x,sliding?.48:jumping?-.16:-.08+Math.abs(push)*.06,9,dt);bodyGroup.position.y=THREE.MathUtils.damp(bodyGroup.position.y,sliding?-.34:Math.abs(push)*.085,12,dt);headGroup.rotation.z=Math.sin(runT*.5)*.06;headGroup.rotation.x=Math.sin(runT)*.035;tail.rotation.x=-.3+Math.sin(runT*1.4)*.25;board.rotation.z=Math.sin(runT)*.055;board.rotation.x=-.06+Math.cos(runT)*.025;for(const w of skateWheels)w.rotation.x+=speed*dt*1.8;
 lastSpawn+=dt;if(lastSpawn>1.05){spawn();lastSpawn=0}
 for(let i=items.length-1;i>=0;i--){const o=items[i];o.position.z+=speed*dt;if(o.userData.type==='coin'){o.rotation.y+=dt*3;if(!o.userData.taken&&Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.85&&Math.abs(o.position.y-(player.position.y+1.1))<1.1){o.userData.taken=true;coins++;score+=50;scene.remove(o);items.splice(i,1);continue}}else if(Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.9&&player.position.y<.65&&!sliding){end()}if(o.position.z>12){scene.remove(o);items.splice(i,1)}}
 scoreEl.textContent=Math.floor(score);coinsEl.textContent=coins;distEl.textContent=Math.floor(meters);
