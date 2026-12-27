@@ -4,46 +4,56 @@ A Jordan-inspired 3D endless skateboarding game for Android and iOS, built with 
 
 ## Current status
 
-This repository contains the initial gameplay architecture and implementation notes. It is **not yet a complete Unity project or a playable mobile build**. Open the project in Unity after creating a Unity 6 project with the Universal Render Pipeline (URP), then copy the `Assets/Scripts` folder into it.
+This repository contains a starter gameplay codebase and production-oriented design/setup notes. It is **not yet a complete Unity project or a playable mobile build**. Create a Unity 3D URP project, then copy this repository's `Assets` folder into it.
+
+## Gameplay foundation included
+
+- Third-person automatic forward runner controller.
+- Three-lane movement, keyboard fallback, touch swipe, jump, and slide.
+- Run manager for distance, score, coins, and game-over state.
+- Coin pickup and obstacle collision components.
+- Prototype obstacle/coin pattern spawner with cleanup behind the player.
+- Smooth third-person camera follow.
+- Endless track-tile recycling.
+- Optional Animator parameter bridge.
 
 ## Game direction
 
-- Third-person endless runner with three lanes.
-- Automatic forward movement on a skateboard.
-- Swipe / touch lane changes, jump, and slide.
-- Collectible coins, obstacles, distance scoring, and restart loop.
-- First themed environment: Petra, Jordan.
-- Single-player, portrait/landscape decision to be finalized during device prototyping; initial control design assumes landscape.
+- Stylized, colorful 3D art with an original Jordanian identity.
+- Original young Jordanian skater character with contemporary streetwear and subtle red-and-white shemagh details.
+- First themed environment: a fictional visitor-side skate route inspired by Petra.
+- Single-player endless runner with future unlockable characters, boards, cosmetics, missions, and destinations.
 
 ## Tech stack
 
-- Unity 6 (or a compatible recent LTS release)
+- Unity 6 or compatible recent Unity LTS
 - Universal Render Pipeline (URP)
 - C#
-- Unity Input System (recommended for production input)
-- Cinemachine (recommended for production camera)
+- Unity Input System recommended for production input
+- Cinemachine recommended for production camera work
 
 ## Repository layout
 
 ```
 Assets/
   Scripts/
+    Camera/
+    Collectibles/
     Core/
     Player/
-    World/
-    Collectibles/
     UI/
+    World/
 Documentation/
 ```
 
 ## Getting started
 
-1. Install Unity Hub and a Unity 6 editor with Android Build Support. Add iOS Build Support if building on macOS.
+1. Install Unity Hub and a recent Unity editor with Android Build Support. iOS builds require macOS and Xcode.
 2. Create a 3D URP project named `SkateJordan`.
-3. Copy this repository's `Assets/Scripts` directory into the Unity project's `Assets` directory.
-4. Read [the setup guide](Documentation/UNITY_SETUP.md).
-5. Follow the scene checklist in [the game design](Documentation/GAME_DESIGN.md).
+3. Copy this repository's `Assets` folder into the Unity project's `Assets` folder.
+4. Follow [the setup guide](Documentation/UNITY_SETUP.md).
+5. Review [the game design brief](Documentation/GAME_DESIGN.md).
 
-## Important
+## Important production status
 
-The scripts are a starter gameplay foundation. Character models, skateboard model, Petra environment, animation clips, sound, mobile device testing, save data, store/economy, and final UI still need production assets and integration. Do not treat this repository as a finished game.
+The code is an early gameplay foundation and has not yet been compiled or device-tested in Unity. The repository does not yet contain Unity ProjectSettings, Packages manifest, configured scenes, 3D character/board models, Petra environment art, animation clips, audio, final UI, save system, or store. Object pooling, difficulty balancing, accessibility settings, analytics, and device performance optimization remain future work. Do not treat this repository as a finished game.
