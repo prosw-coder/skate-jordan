@@ -84,7 +84,7 @@ const legR=new THREE.Group();legR.position.set(.19,-.43,-.05);bodyGroup.add(legR
 box(legR,new THREE.CapsuleGeometry(.14,.48,5,10),dark,[0,-.26,0]);
 box(legR,new THREE.BoxGeometry(.25,.14,.38),white,[0,-.53,.14]);
 // Optional rigged GLB character. Keep the procedural Jordanian skater as a safe fallback.
-let importedSkater=null, importedMixer=null, importedActions=[], activeAction=null;
+let importedSkater=null, importedMixer=null, importedActions=[], activeAction=null, importedBaseY=0;
 const characterLoader=new GLTFLoader();
 characterLoader.load('./Assets/Models/skate-jordan-character.glb', gltf=>{
   importedSkater=gltf.scene;
@@ -96,12 +96,12 @@ characterLoader.load('./Assets/Models/skate-jordan-character.glb', gltf=>{
   importedSkater.scale.setScalar(scale);
   const centered=new THREE.Box3().setFromObject(importedSkater);
   importedSkater.position.y-=centered.min.y;
+  importedBaseY=importedSkater.position.y;
   importedSkater.position.z=0;
   importedSkater.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;if(o.material){o.material.side=THREE.FrontSide}}});
   player.add(importedSkater);
   // Hide the procedural mannequin only after the real model has loaded successfully.
-  bodyGroup.visible=false; board.visible=false;
-  for(const w of skateWheels)w.visible=false;
+  for(const child of player.children){if(child!==importedSkater)child.visible=false;}
   importedMixer=new THREE.AnimationMixer(importedSkater);
   importedActions=gltf.animations.map(clip=>({name:clip.name.toLowerCase(),action:importedMixer.clipAction(clip)}));
   const preferred=importedActions.find(x=>/skate|ride|push|run|idle|loop|walk/.test(x.name))||importedActions[0];
@@ -135,7 +135,7 @@ const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){if(importedMixer){importedMixer.update(dt);playImportedAnimation(sliding?['slide','crouch']:jumping?['jump','air']:['skate','ride','push','run','loop','walk','idle'])}meters+=speed*dt/3;score+=speed*dt*1.7;speed=Math.min(26,17+meters*.025);lane&&null;player.position.x=THREE.MathUtils.damp(player.position.x,lane*2.5,12,dt);
 if(jumping){player.position.y+=vy*dt;vy-=21*dt;if(player.position.y<=0){player.position.y=0;jumping=false;vy=0}}
 if(sliding){slideTime-=dt;if(slideTime<=0){sliding=false;player.scale.y=1}}
-player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.1),8,dt);if(importedSkater){importedSkater.rotation.z=THREE.MathUtils.damp(importedSkater.rotation.z,-lane*.10,8,dt);importedSkater.position.y=player.position.y+Math.abs(Math.sin(skatePhase))*.025;}skatePhase=(skatePhase+dt*(sliding?5.5:jumping?7.5:8.8))%(Math.PI*2);const runT=skatePhase;const push=Math.sin(runT);const kick=Math.cos(runT);armL.rotation.x=push*.9-(jumping?.25:0);armR.rotation.x=-push*.9+(jumping?.25:0);armL.rotation.z=-.12+Math.max(0,kick)*.18;armR.rotation.z=.12-Math.max(0,-kick)*.18;legL.rotation.x=THREE.MathUtils.damp(legL.rotation.x,sliding?.65:jumping?-.85:Math.max(0,push)*.95-Math.max(0,-push)*.12,13,dt);legR.rotation.x=THREE.MathUtils.damp(legR.rotation.x,sliding?.65:jumping?-.85:Math.max(0,-push)*.95-Math.max(0,push)*.12,13,dt);legL.rotation.z=Math.max(0,push)*.12;legR.rotation.z=Math.max(0,-push)*-.12;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,sliding?-.48:jumping?-.2:push*.055,10,dt);bodyGroup.rotation.x=THREE.MathUtils.damp(bodyGroup.rotation.x,sliding?.48:jumping?-.16:-.08+Math.abs(push)*.06,9,dt);bodyGroup.position.y=THREE.MathUtils.damp(bodyGroup.position.y,sliding?-.34:Math.abs(push)*.085,12,dt);headGroup.rotation.z=Math.sin(runT*.5)*.06;headGroup.rotation.x=Math.sin(runT)*.035;tail.rotation.x=-.3+Math.sin(runT*1.4)*.25;board.rotation.z=Math.sin(runT)*.055;board.rotation.x=-.06+Math.cos(runT)*.025;for(const w of skateWheels)w.rotation.x+=speed*dt*1.8;
+player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.1),8,dt);if(importedSkater){importedSkater.rotation.z=THREE.MathUtils.damp(importedSkater.rotation.z,-lane*.10,8,dt);importedSkater.position.y=importedBaseY+player.position.y+Math.abs(Math.sin(skatePhase))*.025;}skatePhase=(skatePhase+dt*(sliding?5.5:jumping?7.5:8.8))%(Math.PI*2);const runT=skatePhase;const push=Math.sin(runT);const kick=Math.cos(runT);armL.rotation.x=push*.9-(jumping?.25:0);armR.rotation.x=-push*.9+(jumping?.25:0);armL.rotation.z=-.12+Math.max(0,kick)*.18;armR.rotation.z=.12-Math.max(0,-kick)*.18;legL.rotation.x=THREE.MathUtils.damp(legL.rotation.x,sliding?.65:jumping?-.85:Math.max(0,push)*.95-Math.max(0,-push)*.12,13,dt);legR.rotation.x=THREE.MathUtils.damp(legR.rotation.x,sliding?.65:jumping?-.85:Math.max(0,-push)*.95-Math.max(0,push)*.12,13,dt);legL.rotation.z=Math.max(0,push)*.12;legR.rotation.z=Math.max(0,-push)*-.12;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,sliding?-.48:jumping?-.2:push*.055,10,dt);bodyGroup.rotation.x=THREE.MathUtils.damp(bodyGroup.rotation.x,sliding?.48:jumping?-.16:-.08+Math.abs(push)*.06,9,dt);bodyGroup.position.y=THREE.MathUtils.damp(bodyGroup.position.y,sliding?-.34:Math.abs(push)*.085,12,dt);headGroup.rotation.z=Math.sin(runT*.5)*.06;headGroup.rotation.x=Math.sin(runT)*.035;tail.rotation.x=-.3+Math.sin(runT*1.4)*.25;board.rotation.z=Math.sin(runT)*.055;board.rotation.x=-.06+Math.cos(runT)*.025;for(const w of skateWheels)w.rotation.x+=speed*dt*1.8;
 lastSpawn+=dt;if(lastSpawn>1.05){spawn();lastSpawn=0}
 for(let i=items.length-1;i>=0;i--){const o=items[i];o.position.z+=speed*dt;if(o.userData.type==='coin'){o.rotation.y+=dt*3;if(!o.userData.taken&&Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.85&&Math.abs(o.position.y-(player.position.y+1.1))<1.1){o.userData.taken=true;coins++;score+=50;scene.remove(o);items.splice(i,1);continue}}else if(Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.9&&player.position.y<.65&&!sliding){end()}if(o.position.z>12){scene.remove(o);items.splice(i,1)}}
 scoreEl.textContent=Math.floor(score);coinsEl.textContent=coins;distEl.textContent=Math.floor(meters);
