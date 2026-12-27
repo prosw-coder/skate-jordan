@@ -25,7 +25,7 @@ namespace SkateJordan
         {
             if (player == null)
             {
-                RunnerController runner = FindFirstObjectByType<RunnerController>();
+                RunnerController runner = FindObjectOfType<RunnerController>();
                 if (runner != null) player = runner.transform;
             }
 
@@ -52,7 +52,7 @@ namespace SkateJordan
             {
                 GameObject prefab = obstaclePrefabs[Random.Range(0, obstaclePrefabs.Length)];
                 Vector3 obstaclePosition = new Vector3((blockedLane - 1) * laneWidth, groundY, z);
-                Instantiate(prefab, obstaclePosition, prefab.transform.rotation);
+                GameObject obstacle = Instantiate(prefab, obstaclePosition, prefab.transform.rotation);\n                obstacle.AddComponent<DespawnBehindRunner>().Initialize(player);
             }
 
             if (coinPrefab != null)
@@ -63,7 +63,7 @@ namespace SkateJordan
                 for (int i = 0; i < 5; i++)
                 {
                     Vector3 coinPosition = new Vector3((coinLane - 1) * laneWidth, groundY + 1.1f, z + i * 1.8f);
-                    Instantiate(coinPrefab, coinPosition, coinPrefab.transform.rotation);
+                    GameObject coin = Instantiate(coinPrefab, coinPosition, coinPrefab.transform.rotation);\n                    coin.AddComponent<DespawnBehindRunner>().Initialize(player);
                 }
             }
         }
