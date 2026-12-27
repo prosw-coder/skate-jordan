@@ -19,8 +19,8 @@ h1{margin:0;color:var(--lime);font-size:clamp(34px,10vw,54px);letter-spacing:2px
 button{border:0;border-radius:15px;background:var(--lime);color:#15190f;font-weight:900;font-size:17px;padding:14px 25px;min-width:150px;cursor:pointer}
 .note{font-size:11px;color:#aeb5a4;margin-top:15px}
 #gameover{display:none}
-.controls{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
-.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:58px;height:58px;min-width:0;padding:0;border-radius:18px;background:#10150fbb;color:var(--lime);border:1px solid #c7f34a88;font-size:25px;backdrop-filter:blur(8px)}
+.controls{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:0;right:0;display:flex;justify-content:space-between;padding:0 20px;pointer-events:none}
+.pad{display:flex;gap:10px;pointer-events:auto}.ctrl{width:66px;height:66px;min-width:0;padding:0;border-radius:20px;background:#10150fbb;color:var(--lime);border:1px solid #c7f34a88;font-size:25px;backdrop-filter:blur(8px)}
 #hint{position:fixed;bottom:95px;left:0;right:0;text-align:center;color:#fff9;font-size:12px;pointer-events:none}
 @media(min-width:800px){.controls{max-width:650px;margin:auto}.ctrl{width:64px;height:64px}}
 </style>
@@ -30,7 +30,7 @@ button{border:0;border-radius:15px;background:var(--lime);color:#15190f;font-wei
 <div class="hud"><div class="top"><div class="brand">SKATE <span style="color:#fff">JORDAN</span></div><div class="stats"><div class="stat"><small>النقاط</small><b id="score">0</b></div><div class="stat"><small>العملات</small><b id="coins">0</b></div><div class="stat"><small>المسافة</small><b><span id="distance">0</span> م</b></div></div></div></div>
 <div id="start" class="center"><div class="panel"><h1>SKATE<br>JORDAN</h1><div class="sub">مغامرتك تبدأ من البتراء 🇯🇴<br>اسحب يميناً ويساراً، اقفز وتفادى العقبات واجمع العملات.</div><button id="play">ابدأ اللعب</button><div class="note">نموذج تجريبي أولي — يعمل على الهاتف والمتصفح</div></div></div>
 <div id="gameover" class="center"><div class="panel"><h1>انتهت الجولة</h1><div class="sub">نتيجتك: <b id="finalscore">0</b><br>العملات: <b id="finalcoins">0</b></div><button id="again">العب مرة ثانية</button></div></div>
-<div class="controls"><div class="pad"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div><div class="pad"><button class="ctrl" id="slide">↓</button><button class="ctrl" id="jump">↑</button></div></div><div id="hint">اسحب للتحرك • ↑ قفز • ↓ انزلاق</div>
+<div class="controls"><div class="pad"><button class="ctrl" id="left">‹</button><button class="ctrl" id="right">›</button></div><div class="pad"><button class="ctrl" id="slide">↓</button><button class="ctrl" id="jump">↑</button></div></div><div id="hint">الأزرار أو السحب: يمين / يسار • قفز • انزلاق</div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
 const root=document.querySelector('#game');
@@ -53,18 +53,35 @@ for(let x=-3.6;x<=3.61;x+=1.2){const col=new THREE.Mesh(new THREE.CylinderGeomet
 const cap=new THREE.Mesh(new THREE.BoxGeometry(9,.35,.9),white);cap.position.set(0,3.25,.5);facade.add(cap);
 function box(parent,geo,material,pos){const m=new THREE.Mesh(geo,material);m.position.set(...pos);m.castShadow=true;m.receiveShadow=true;parent.add(m);return m}
 const player=new THREE.Group();scene.add(player);player.position.set(0,0,2);
-const board=box(player,new THREE.BoxGeometry(.72,.12,1.5),black,[0,.35,0]);board.rotation.x=-.06;
-for(let x of [-.28,.28])for(let z of [-.48,.48]){const wh=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.1,12),black);wh.rotation.z=Math.PI/2;wh.position.set(x,.22,z);player.add(wh)}
-const torso=box(player,new THREE.CapsuleGeometry(.38,.72,5,8),mat(0x263d37),[0,1.35,0]);torso.rotation.x=-.12;
-const head=new THREE.Mesh(new THREE.SphereGeometry(.31,20,16),mat(0xb87952));head.position.set(0,2.12,.02);head.castShadow=true;player.add(head);
-const hair=new THREE.Mesh(new THREE.SphereGeometry(.32,16,10,0,Math.PI*2,0,Math.PI*.55),black);hair.position.set(0,2.23,.02);player.add(hair);
-// red-white Jordanian keffiyeh band and tail
-const scarf=new THREE.Mesh(new THREE.TorusGeometry(.31,.09,8,24),white);scarf.position.set(0,2.13,.02);scarf.rotation.x=Math.PI/2;player.add(scarf);
-const scarfBand=new THREE.Mesh(new THREE.TorusGeometry(.315,.035,6,24),red);scarfBand.position.set(0,2.17,.02);scarfBand.rotation.x=Math.PI/2;player.add(scarfBand);
-const tail=box(player,new THREE.BoxGeometry(.18,.55,.07),white,[.24,1.95,-.22]);tail.rotation.x=-.35;tail.rotation.z=-.25;
-const armL=box(player,new THREE.CapsuleGeometry(.11,.48,4,8),mat(0xb87952),[-.48,1.45,0]);armL.rotation.z=-.55;
-const armR=box(player,new THREE.CapsuleGeometry(.11,.48,4,8),mat(0xb87952),[.48,1.45,0]);armR.rotation.z=.55;
-const legL=box(player,new THREE.CapsuleGeometry(.13,.5,4,8),dark,[-.2,.72,.05]);const legR=box(player,new THREE.CapsuleGeometry(.13,.5,4,8),dark,[.2,.72,-.08]);
+const board=box(player,new THREE.BoxGeometry(.82,.13,1.62),mat(0x17191b,.42),[0,.34,0]);board.rotation.x=-.06;
+box(player,new THREE.BoxGeometry(.56,.018,1.25),lime,[0,.414,0]);
+for(let x of [-.34,.34])for(let z of [-.5,.5]){const truck=box(player,new THREE.BoxGeometry(.12,.12,.22),mat(0xb9c0c2),[x,.24,z]);const wh=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,.12,16),mat(0x202326,.5));wh.rotation.z=Math.PI/2;wh.position.set(x*1.12,.19,z);player.add(wh);const hub=new THREE.Mesh(new THREE.CylinderGeometry(.055,.055,.125,12),lime);hub.rotation.z=Math.PI/2;hub.position.copy(wh.position);player.add(hub)}
+const bodyGroup=new THREE.Group();bodyGroup.position.set(0,1.34,0);player.add(bodyGroup);
+const torso=box(bodyGroup,new THREE.CapsuleGeometry(.39,.7,6,12),mat(0x173e39),[0,0,0]);torso.rotation.x=-.12;
+box(bodyGroup,new THREE.BoxGeometry(.56,.42,.12),mat(0xc7f34a),[0,.02,.34]);
+box(bodyGroup,new THREE.BoxGeometry(.16,.5,.08),red,[0,-.02,.42]);
+const neck=box(bodyGroup,new THREE.CylinderGeometry(.13,.15,.2,12),mat(0xb87952),[0,.52,0]);
+const headGroup=new THREE.Group();headGroup.position.set(0,.88,.03);bodyGroup.add(headGroup);
+const head=new THREE.Mesh(new THREE.SphereGeometry(.32,24,20),mat(0xb87952));head.castShadow=true;headGroup.add(head);
+const hair=new THREE.Mesh(new THREE.SphereGeometry(.33,20,12,0,Math.PI*2,0,Math.PI*.52),black);hair.position.y=.08;headGroup.add(hair);
+for(const x of [-.115,.115]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.035,10,10),white);eye.position.set(x,-.015,.29);headGroup.add(eye);const pupil=new THREE.Mesh(new THREE.SphereGeometry(.017,8,8),black);pupil.position.set(x,-.018,.322);headGroup.add(pupil)}
+// Jordanian red-and-white keffiyeh, folds and flowing tail
+const scarf=new THREE.Mesh(new THREE.TorusGeometry(.32,.095,10,28),white);scarf.position.set(0,-.02,0);scarf.rotation.x=Math.PI/2;headGroup.add(scarf);
+const scarfBand=new THREE.Mesh(new THREE.TorusGeometry(.325,.04,8,28),red);scarfBand.position.set(0,.045,0);scarfBand.rotation.x=Math.PI/2;headGroup.add(scarfBand);
+for(let i=0;i<7;i++){const stripe=box(headGroup,new THREE.BoxGeometry(.018,.16,.012),red,[-.25+i*.083,-.11,.18]);stripe.rotation.z=-.5}
+const tail=box(headGroup,new THREE.BoxGeometry(.23,.62,.075),white,[.25,-.27,-.18]);tail.rotation.x=-.3;tail.rotation.z=-.28;
+const armL=new THREE.Group();armL.position.set(-.43,.28,0);bodyGroup.add(armL);
+box(armL,new THREE.CapsuleGeometry(.115,.49,5,10),mat(0xb87952),[0,-.31,.04]).rotation.z=-.18;
+const sleeveL=box(armL,new THREE.CylinderGeometry(.13,.12,.27,12),red,[0,-.12,.02]);
+const armR=new THREE.Group();armR.position.set(.43,.28,0);bodyGroup.add(armR);
+box(armR,new THREE.CapsuleGeometry(.115,.49,5,10),mat(0xb87952),[0,-.31,.04]).rotation.z=.18;
+box(armR,new THREE.CylinderGeometry(.13,.12,.27,12),red,[0,-.12,.02]);
+const legL=new THREE.Group();legL.position.set(-.19,-.43,.02);bodyGroup.add(legL);
+box(legL,new THREE.CapsuleGeometry(.14,.48,5,10),dark,[0,-.26,0]);
+box(legL,new THREE.BoxGeometry(.25,.14,.38),white,[0,-.53,.14]);
+const legR=new THREE.Group();legR.position.set(.19,-.43,-.05);bodyGroup.add(legR);
+box(legR,new THREE.CapsuleGeometry(.14,.48,5,10),dark,[0,-.26,0]);
+box(legR,new THREE.BoxGeometry(.25,.14,.38),white,[0,-.53,.14]);
 let lane=0,vy=0,jumping=false,sliding=false,slideTime=0,running=false,score=0,coins=0,meters=0,speed=17,spawnZ=-25,items=[],lastSpawn=0;
 const scoreEl=document.querySelector('#score'),coinsEl=document.querySelector('#coins'),distEl=document.querySelector('#distance');
 function makeCoin(x,z){const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.TorusGeometry(.34,.105,10,20),gold);g.add(ring);g.position.set(x,1.35,z);g.userData={type:'coin',taken:false};scene.add(g);items.push(g)}
@@ -73,18 +90,18 @@ function iMat(){return Math.random()>.5?red:dark}
 function spawn(){const laneIdx=Math.floor(Math.random()*3)-1,x=laneIdx*2.5,z=-85; if(Math.random()<.58){makeObstacle(x,z);for(let j=1;j<5;j++)makeCoin(x+(Math.random()-.5)*.2,z-j*2.4)}else{for(let j=0;j<6;j++)makeCoin(x,z-j*2.1)}}
 function move(d){if(!running)return;lane=Math.max(-1,Math.min(1,lane+d))}
 function jump(){if(running&&!jumping&&!sliding){vy=8.4;jumping=true}}
-function slide(){if(running&&!jumping&&!sliding){sliding=true;slideTime=.75;player.scale.y=.58}}
-function reset(){items.forEach(o=>scene.remove(o));items=[];lane=0;vy=0;jumping=false;sliding=false;player.scale.y=1;player.position.set(0,0,2);score=0;coins=0;meters=0;speed=17;lastSpawn=0;running=true;document.querySelector('#start').style.display='none';document.querySelector('#gameover').style.display='none';document.querySelector('#hint').style.display='block';}
+function slide(){if(running&&!jumping&&!sliding){sliding=true;slideTime=.75;player.scale.y=1;bodyGroup.scale.y=.68;bodyGroup.position.y=-.28}}
+function reset(){items.forEach(o=>scene.remove(o));items=[];lane=0;vy=0;jumping=false;sliding=false;player.scale.y=1;bodyGroup.scale.y=1;bodyGroup.position.y=0;player.position.set(0,0,2);score=0;coins=0;meters=0;speed=17;lastSpawn=0;running=true;document.querySelector('#start').style.display='none';document.querySelector('#gameover').style.display='none';document.querySelector('#hint').style.display='block';}
 function end(){running=false;document.querySelector('#finalscore').textContent=Math.floor(score);document.querySelector('#finalcoins').textContent=coins;document.querySelector('#gameover').style.display='grid'}
 document.querySelector('#play').onclick=reset;document.querySelector('#again').onclick=reset;
 document.querySelector('#left').onclick=()=>move(-1);document.querySelector('#right').onclick=()=>move(1);document.querySelector('#jump').onclick=jump;document.querySelector('#slide').onclick=slide;
-let sx=0,sy=0;renderer.domElement.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))move(dx>0?-1:1);else if(Math.abs(dy)>35){if(dy<0)jump();else slide()}},{passive:true});
+let sx=0,sy=0;renderer.domElement.addEventListener('touchstart',e=>{sx=e.changedTouches[0].clientX;sy=e.changedTouches[0].clientY},{passive:true});renderer.domElement.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>35&&Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else if(Math.abs(dy)>35){if(dy<0)jump();else slide()}},{passive:true});
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='a')move(-1);if(e.key==='ArrowRight'||e.key==='d')move(1);if(e.key==='ArrowUp'||e.key===' ')jump();if(e.key==='ArrowDown'||e.key==='s')slide()});
 const clock=new THREE.Clock();
 function animate(){requestAnimationFrame(animate);const dt=Math.min(clock.getDelta(),.04);if(running){meters+=speed*dt/3;score+=speed*dt*1.7;speed=Math.min(26,17+meters*.025);lane&&null;player.position.x=THREE.MathUtils.damp(player.position.x,lane*2.5,12,dt);
 if(jumping){player.position.y+=vy*dt;vy-=21*dt;if(player.position.y<=0){player.position.y=0;jumping=false;vy=0}}
 if(sliding){slideTime-=dt;if(slideTime<=0){sliding=false;player.scale.y=1}}
-player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.08),8,dt);board.rotation.z=Math.sin(performance.now()*.009)*.025;
+player.rotation.z=THREE.MathUtils.damp(player.rotation.z,-(lane*-.08),8,dt);const runT=performance.now()*.012;armL.rotation.x=Math.sin(runT)*.62;armR.rotation.x=-Math.sin(runT)*.62;legL.rotation.x=-Math.sin(runT)*.32;legR.rotation.x=Math.sin(runT)*.32;bodyGroup.rotation.z=THREE.MathUtils.damp(bodyGroup.rotation.z,sliding?-.35:jumping?-.12:0,10,dt);bodyGroup.position.y=THREE.MathUtils.damp(bodyGroup.position.y,sliding?-.35:Math.sin(runT*2)*.035,12,dt);headGroup.rotation.z=Math.sin(runT*.5)*.035;tail.rotation.x=-.3+Math.sin(runT)*.12;board.rotation.z=Math.sin(performance.now()*.009)*.025;
 lastSpawn+=dt;if(lastSpawn>1.05){spawn();lastSpawn=0}
 for(let i=items.length-1;i>=0;i--){const o=items[i];o.position.z+=speed*dt;if(o.userData.type==='coin'){o.rotation.y+=dt*3;if(!o.userData.taken&&Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.85&&Math.abs(o.position.y-(player.position.y+1.1))<1.1){o.userData.taken=true;coins++;score+=50;scene.remove(o);items.splice(i,1);continue}}else if(Math.abs(o.position.z-player.position.z)<.8&&Math.abs(o.position.x-player.position.x)<.9&&player.position.y<.65&&!sliding){end()}if(o.position.z>12){scene.remove(o);items.splice(i,1)}}
 scoreEl.textContent=Math.floor(score);coinsEl.textContent=coins;distEl.textContent=Math.floor(meters);
